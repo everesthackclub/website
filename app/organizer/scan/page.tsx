@@ -125,7 +125,8 @@ export default function ScannerPage() {
 
   // Initialize scanner
   useEffect(() => {
-    if (!isAuthenticated || !selectedEventId || !videoRef.current || isScanning) return;
+    // don't retry after a camera error — otherwise this loops forever when permission is denied
+    if (!isAuthenticated || !selectedEventId || !videoRef.current || isScanning || cameraError) return;
 
     const startScanning = async () => {
       try {
@@ -236,7 +237,11 @@ export default function ScannerPage() {
         );
       } catch (error: any) {
         console.error("Scanner error:", error);
-        setCameraError(error?.message || "Failed to start camera. Please check permissions.");
+        setCameraError(
+          error?.name === "NotAllowedError"
+            ? "Camera access was blocked. Allow camera in your browser settings, then reload."
+            : error?.message || "Failed to start camera. Please check permissions."
+        );
         setIsScanning(false);
       }
     };
@@ -249,7 +254,7 @@ export default function ScannerPage() {
         stream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [isAuthenticated, selectedEventId, isScanning]);
+  }, [isAuthenticated, selectedEventId, isScanning, cameraError]);
 
   const handleLogout = async () => {
     if (videoRef.current?.srcObject) {
@@ -268,8 +273,7 @@ export default function ScannerPage() {
   if (isMobile) {
     return (
       <div className="flex-1 flex flex-col">
-        <div className="bg-white border-b border-[#e7e5e4] p-4">
-          <h1 className="text-2xl font-black text-[#1c1917] mb-3">Scanner</h1>
+        <div className="bg-white border-b border-[#e7e5e4] p-3">
           <select
             value={selectedEventId}
             onChange={(e) => {
@@ -277,6 +281,7 @@ export default function ScannerPage() {
                 const stream = videoRef.current.srcObject as MediaStream;
                 stream.getTracks().forEach(track => track.stop());
               }
+              setCameraError("");
               setSelectedEventId(e.target.value);
               setIsScanning(false);
             }}
@@ -430,6 +435,7 @@ export default function ScannerPage() {
                 const stream = videoRef.current.srcObject as MediaStream;
                 stream.getTracks().forEach(track => track.stop());
               }
+              setCameraError("");
               setSelectedEventId(e.target.value);
               setIsScanning(false);
             }}

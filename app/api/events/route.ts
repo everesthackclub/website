@@ -10,8 +10,14 @@ export async function GET() {
       select: {
         id: true,
         name: true,
+        description: true,
         date: true,
+        time: true,
+        location: true,
+        imageUrl: true,
         isActive: true,
+        isFormOpen: true,
+        isCompleted: true,
       },
     });
 

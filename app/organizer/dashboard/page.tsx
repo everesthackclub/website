@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import CopyRsvpLink from "@/app/components/CopyRsvpLink";
+import { Page, PageHeader, StatRow, Card, CardHeader, Th, Td, EventStatus, FormStatus, Progress, Empty, Loader, btn, fmtDate, pct } from "../ui";
 
 interface EventSummary {
   id: string;
@@ -18,344 +20,138 @@ interface EventSummary {
   attendees?: { isCheckedIn: boolean }[];
 }
 
-interface Organizer {
-  name: string;
-  email: string;
-}
-
-function StatCard({
-  value,
-  label,
-  icon,
-  sub,
-}: {
-  value: number | string;
-  label: string;
-  icon: React.ReactNode;
-  sub?: string;
-}) {
-  return (
-    <div className="bg-white rounded-2xl p-5 border border-[#e7e5e4] flex flex-col gap-3">
-      <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#f5f5f4]">
-        <span className="text-[#57534e]">{icon}</span>
-      </div>
-      <div>
-        <p className="text-3xl font-black text-[#1c1917]">
-          {value}
-        </p>
-        <p className="text-sm text-[#78716c] mt-0.5 font-medium">{label}</p>
-        {sub && <p className="text-xs text-[#a8a29e] mt-1">{sub}</p>}
-      </div>
-    </div>
-  );
-}
-
-function CheckInBar({ checked, total }: { checked: number; total: number }) {
-  const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
-  return (
-    <div>
-      <div className="flex justify-between text-xs text-[#78716c] mb-1">
-        <span>Check-in rate</span>
-        <span className="font-bold text-[#1c1917]">{pct}%</span>
-      </div>
-      <div className="h-2 bg-[#f5f5f4] rounded-full overflow-hidden">
-        <div
-          className="h-full rounded-full transition-all duration-700 bg-[#1c1917]"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <p className="text-xs text-[#a8a29e] mt-1">
-        {checked} / {total} checked in
-      </p>
-    </div>
-  );
-}
+const checked = (e: EventSummary) => e.attendees?.filter((a) => a.isCheckedIn).length || 0;
 
 export default function DashboardPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
-  const [organizer, setOrganizer] = useState<Organizer | null>(null);
+  const [name, setName] = useState("");
   const [events, setEvents] = useState<EventSummary[]>([]);
 
-  const firstName = useMemo(
-    () => organizer?.name?.split(" ")[0] || "there",
-    [organizer?.name]
-  );
-
-  const stats = useMemo(() => {
-    const totalEvents = events.length;
-    const activeEvents = events.filter((e) => e.isActive && !e.isCompleted).length;
-    const completedEvents = events.filter((e) => e.isCompleted).length;
-    const totalAttendees = events.reduce(
-      (sum, e) => sum + (e._count?.attendees || 0),
-      0
-    );
-    const checkedIn = events.reduce(
-      (sum, e) =>
-        sum + (e.attendees?.filter((a) => a.isCheckedIn).length || 0),
-      0
-    );
-    return { totalEvents, activeEvents, completedEvents, totalAttendees, checkedIn };
-  }, [events]);
-
-  const activeEvent = useMemo(
-    () => events.find((e) => e.isActive && !e.isCompleted) || null,
-    [events]
-  );
-
-  const recentEvents = useMemo(
-    () => events.filter((e) => !e.isActive).slice(0, 3),
-    [events]
-  );
-
   useEffect(() => {
-    const loadData = async () => {
+    (async () => {
       try {
         const authRes = await fetch("/api/organizer/me");
-        if (!authRes.ok) {
-          router.push("/organizer/login");
-          return;
-        }
+        if (!authRes.ok) return router.push("/organizer/login");
         const authData = await authRes.json();
-        setOrganizer(authData.organizer);
-
-        const eventsRes = await fetch("/api/organizer/events");
-        if (eventsRes.ok) {
-          const data = await eventsRes.json();
-          setEvents(data.events || []);
-        }
+        setName(authData.organizer?.name?.split(" ")[0] || "");
+        const res = await fetch("/api/organizer/events");
+        if (res.ok) setEvents((await res.json()).events || []);
       } catch (err) {
         console.error("Load data error:", err);
       } finally {
         setIsLoading(false);
       }
-    };
-    loadData();
+    })();
   }, [router]);
 
-  if (isLoading) {
-    return (
-      <main className="flex-1 flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block w-10 h-10 border-4 border-[#5e6fe5] border-t-transparent rounded-full animate-spin mb-3" />
-          <p className="text-[#78716c] font-medium">Loading dashboard…</p>
-        </div>
-      </main>
-    );
-  }
+  const stats = useMemo(() => {
+    const rsvps = events.reduce((s, e) => s + e._count.attendees, 0);
+    const checkedIn = events.reduce((s, e) => s + checked(e), 0);
+    return { rsvps, checkedIn, live: events.filter((e) => e.isActive && !e.isCompleted).length };
+  }, [events]);
+
+  const live = events.find((e) => e.isActive && !e.isCompleted) || null;
+
+  if (isLoading) return <Loader />;
 
   return (
-    <main className="flex-1 overflow-auto">
-      {/* Mobile header */}
-      <div className="lg:hidden bg-white border-b border-[#e7e5e4] p-4">
-        <h1 className="text-2xl font-black text-[#1c1917]">Dashboard</h1>
-      </div>
+    <Page>
+      <PageHeader
+        title={name ? `Hey ${name}` : "Overview"}
+        subtitle="Everything happening across your events."
+        actions={
+          <Link href="/organizer/events/new" className={btn.brand}>
+            + New event
+          </Link>
+        }
+      />
 
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
-        {/* Greeting */}
-        <div className="mb-8">
-          <h1 className="text-3xl lg:text-4xl font-black text-[#1c1917] mb-1">
-            Welcome back, {firstName}!
-          </h1>
-          <p className="text-[#78716c]">Here&apos;s what&apos;s happening with your events</p>
-        </div>
+      <StatRow
+        items={[
+          { label: "Events", value: events.length, hint: `${stats.live} live` },
+          { label: "Total RSVPs", value: stats.rsvps },
+          { label: "Checked in", value: stats.checkedIn },
+          { label: "Show-up rate", value: `${pct(stats.checkedIn, stats.rsvps)}%`, hint: "checked in ÷ RSVPs" },
+        ]}
+      />
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <StatCard
-            value={stats.totalEvents}
-            label="Total Events"
-            icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            }
-          />
-          <StatCard
-            value={stats.activeEvents}
-            label="Active Now"
-            icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-              </svg>
-            }
-            sub={stats.activeEvents === 0 ? "No active events" : undefined}
-          />
-          <StatCard
-            value={stats.totalAttendees}
-            label="Total RSVPs"
-            icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            }
-          />
-          <StatCard
-            value={stats.checkedIn}
-            label="Checked In"
-            icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            }
-            sub={
-              stats.totalAttendees > 0
-                ? `${Math.round((stats.checkedIn / stats.totalAttendees) * 100)}% rate`
-                : undefined
-            }
-          />
-        </div>
-
-        {/* Check-in progress */}
-        {stats.totalAttendees > 0 && (
-          <div className="bg-white rounded-2xl p-6 border border-[#e7e5e4] mb-6">
-            <h2 className="text-base font-bold text-[#1c1917] mb-4">Overall Check-in Progress</h2>
-            <CheckInBar checked={stats.checkedIn} total={stats.totalAttendees} />
-            <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-[#f5f5f4]">
-              <div className="text-center">
-                <p className="text-xl font-black text-[#1c1917]">{stats.checkedIn}</p>
-                <p className="text-xs text-[#78716c]">Checked In</p>
+      {live ? (
+        <Card className="mb-6">
+          <div className="p-5 flex items-start justify-between gap-6 flex-wrap">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1.5">
+                <EventStatus e={live} />
+                <FormStatus e={live} />
               </div>
-              <div className="text-center">
-                <p className="text-xl font-black text-[#1c1917]">{stats.totalAttendees - stats.checkedIn}</p>
-                <p className="text-xs text-[#78716c]">Pending</p>
-              </div>
-              <div className="text-center">
-                <p className="text-xl font-black text-[#1c1917]">{stats.completedEvents}</p>
-                <p className="text-xs text-[#78716c]">Completed</p>
-              </div>
+              <h2 className="text-lg font-bold text-[#1c1917]">{live.name}</h2>
+              <p className="text-sm text-[#78716c] mt-0.5">
+                {fmtDate(live.date, { weekday: "short", month: "short", day: "numeric" })} · {live.time} · {live.location}
+              </p>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <CopyRsvpLink eventId={live.id} />
+              <Link href="/organizer/scan" className={btn.secondary}>Open scanner</Link>
+              <Link href={`/organizer/events/${live.id}`} className={btn.primary}>Manage</Link>
             </div>
           </div>
-        )}
-
-        {/* Active Event */}
-        {activeEvent ? (
-          <div className="bg-white rounded-2xl border border-[#e7e5e4] mb-6 overflow-hidden">
-            <div className="h-1 bg-gradient-to-r from-green-400 to-emerald-500" />
-            <div className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse inline-block" />
-                    <span className="text-xs font-bold text-green-600 uppercase tracking-wide">Live Event</span>
-                  </div>
-                  <h2 className="text-2xl font-black text-[#1c1917]">{activeEvent.name}</h2>
-                  {activeEvent.description && (
-                    <p className="text-[#78716c] mt-1 text-sm">{activeEvent.description}</p>
-                  )}
-                </div>
-                <div className="flex gap-2 flex-wrap">
-                  {!activeEvent.isFormOpen && (
-                    <span className="px-3 py-1 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-full">
-                      Form Closed
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-4 text-sm">
-                <div>
-                  <p className="text-[#78716c]">Date</p>
-                  <p className="font-bold text-[#1c1917]">
-                    {new Date(activeEvent.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[#78716c]">Time</p>
-                  <p className="font-bold text-[#1c1917]">{activeEvent.time}</p>
-                </div>
-                <div>
-                  <p className="text-[#78716c]">Location</p>
-                  <p className="font-bold text-[#1c1917]">{activeEvent.location}</p>
-                </div>
-              </div>
-
-              <CheckInBar
-                checked={activeEvent.attendees?.filter((a) => a.isCheckedIn).length || 0}
-                total={activeEvent._count.attendees}
-              />
-
-              <div className="flex gap-3 mt-4">
-                <Link
-                  href={`/organizer/events/${activeEvent.id}`}
-                  className="px-5 py-2.5 bg-[#5e6fe5] text-white font-bold rounded-full hover:bg-[#5167dd] text-sm transition-colors"
-                >
-                  View Details
-                </Link>
-                <Link
-                  href="/organizer/scan"
-                  className="px-5 py-2.5 bg-white border-2 border-[#e7e5e4] text-[#1c1917] font-bold rounded-full hover:border-[#5e6fe5] text-sm transition-colors"
-                >
-                  Start Scanning
-                </Link>
-              </div>
+          <div className="px-5 py-4 border-t border-[#f0efed] grid grid-cols-3 gap-6 items-center">
+            <div>
+              <p className="text-xs text-[#78716c]">RSVPs</p>
+              <p className="text-xl font-bold tabular-nums text-[#1c1917]">{live._count.attendees}</p>
+            </div>
+            <div>
+              <p className="text-xs text-[#78716c]">Checked in</p>
+              <p className="text-xl font-bold tabular-nums text-[#1c1917]">{checked(live)}</p>
+            </div>
+            <div>
+              <p className="text-xs text-[#78716c] mb-2">Check-in progress</p>
+              <Progress value={checked(live)} total={live._count.attendees} />
             </div>
           </div>
+        </Card>
+      ) : (
+        <Card className="mb-6">
+          <Empty
+            title="No live event"
+            text="Mark an event as live to track it here."
+            action={<Link href="/organizer/events" className={btn.secondary}>Go to events</Link>}
+          />
+        </Card>
+      )}
+
+      <Card className="overflow-hidden">
+        <CardHeader
+          title="Recent events"
+          action={<Link href="/organizer/events" className="text-sm font-medium text-[#57534e] hover:text-[#1c1917]">View all →</Link>}
+        />
+        {events.length === 0 ? (
+          <Empty title="No events yet" text="Create your first event to start collecting RSVPs." />
         ) : (
-          <div className="bg-white rounded-2xl p-10 border-2 border-dashed border-[#e7e5e4] text-center mb-6">
-            <div className="w-14 h-14 bg-[#f5f5f4] rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a8a29e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            </div>
-            <p className="text-[#78716c] mb-1 font-medium">No active event</p>
-            <p className="text-sm text-[#a8a29e] mb-5">Create an event and mark it active to see it here</p>
-            <Link
-              href="/organizer/events/new"
-              className="inline-block px-6 py-3 bg-[#ec3750] text-white font-bold rounded-full hover:bg-[#d11941] transition-colors"
-            >
-              Create Event
-            </Link>
-          </div>
-        )}
-
-        {/* Recent other events */}
-        {recentEvents.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-black text-[#1c1917]">Other Events</h2>
-              <Link href="/organizer/events" className="text-sm text-[#5e6fe5] font-bold hover:text-[#5167dd]">
-                View all →
-              </Link>
-            </div>
-            <div className="grid gap-3">
-              {recentEvents.map((event) => (
-                <Link
-                  key={event.id}
-                  href={`/organizer/events/${event.id}`}
-                  className="bg-white rounded-xl p-4 border border-[#e7e5e4] hover:border-[#5e6fe5] transition-colors flex items-center justify-between"
-                >
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <p className="font-bold text-[#1c1917] text-sm">{event.name}</p>
-                      {event.isCompleted && (
-                        <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-bold rounded-full">
-                          Completed
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#78716c]">
-                      {new Date(event.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · {event._count.attendees} RSVPs
-                    </p>
-                  </div>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a8a29e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </Link>
+          <table className="w-full">
+            <thead>
+              <tr>
+                <Th>Event</Th>
+                <Th>Date</Th>
+                <Th>Status</Th>
+                <Th className="text-right">RSVPs</Th>
+                <Th>Check-in</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.slice(0, 6).map((e) => (
+                <tr key={e.id} onClick={() => router.push(`/organizer/events/${e.id}`)} className="cursor-pointer hover:bg-[#fafaf9]">
+                  <Td className="font-semibold">{e.name}</Td>
+                  <Td className="text-[#57534e] whitespace-nowrap">{fmtDate(e.date)}</Td>
+                  <Td><EventStatus e={e} /></Td>
+                  <Td className="text-right tabular-nums">{e._count.attendees}</Td>
+                  <Td className="w-48"><Progress value={checked(e)} total={e._count.attendees} /></Td>
+                </tr>
               ))}
-            </div>
-          </div>
+            </tbody>
+          </table>
         )}
-      </div>
-    </main>
+      </Card>
+    </Page>
   );
 }
