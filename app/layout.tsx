@@ -48,20 +48,11 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_US",
     type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: `${SITE_NAME} — Build. Break. Learn.`,
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} | Build. Break. Learn.`,
     description: "Student-led coding community in Biratnagar, Nepal",
-    images: ["/og-image.png"],
   },
   verification: {
     google: "IlTuTqVA6pi_rgjh0scCGvJdJFIOaDD59IW7xRv1p2I",

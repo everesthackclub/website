@@ -1,6 +1,6 @@
 // Canonical origin for the deployed site. Imported by layout metadata,
 // robots.ts, sitemap.ts and StructuredData so the domain lives in one place.
-export const SITE_URL = "https://everesthackclub.vercel.app";
+export const SITE_URL = "https://www.everesthackclub.com";
 
 
 export const CONTACT_EMAIL = "everesthackclub@gmail.com";
