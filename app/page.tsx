@@ -431,6 +431,16 @@ export default async function Home() {
               </p>
             </div>
           </div>
+
+          <div className="mt-10 text-center">
+            <p className="text-lg text-[#473b47]">Representing a company or organization?</p>
+            <Link
+              href="/sponsor"
+              className="mt-3 inline-block px-8 py-4 bg-[#e11d48] text-white font-bold text-xl rounded-xl hover:bg-[#be123c] transition-all hover:scale-105 shadow-lg"
+            >
+              Become a sponsor →
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -470,6 +480,11 @@ export default async function Home() {
                 <li>
                   <Link href="/contact" className="text-[#EC3750] font-bold hover:underline pointer-events-auto">
                     Get in touch →
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/sponsor" className="text-[#EC3750] font-bold hover:underline pointer-events-auto">
+                    Sponsor us →
                   </Link>
                 </li>
               </ul>
