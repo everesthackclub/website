@@ -326,3 +326,13 @@ body {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
+
+/* scanner */
+@keyframes scanline {
+  0%, 100% { transform: translateY(-120px); opacity: .4; }
+  50% { transform: translateY(120px); opacity: 1; }
+}
+@keyframes shrinkX {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}

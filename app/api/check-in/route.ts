@@ -15,11 +15,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { ticketToken, eventId } = body;
+    const { ticketToken, ticketNumber, eventId } = body;
 
-    if (!ticketToken) {
+    if (!ticketToken && !ticketNumber) {
       return NextResponse.json(
-        { error: "Ticket token is required" },
+        { error: "Ticket token or ticket number is required" },
         { status: 400 }
       );
     }
@@ -31,13 +31,28 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Find attendee by ticket token and event
-    const attendee = await prisma.attendee.findFirst({
-      where: { 
-        ticketToken,
-        eventId 
-      },
-    });
+    // one query to find the ticket, one atomic update — nothing else touches the DB
+    const pick = {
+      id: true, firstName: true, lastName: true, email: true, phone: true, class: true, section: true,
+      eventId: true, isApproved: true, isCheckedIn: true, checkedInAt: true,
+    } as const;
+    let attendee;
+    if (ticketToken) {
+      // scanned QR → full token (unique, indexed)
+      const found = await prisma.attendee.findUnique({ where: { ticketToken: String(ticketToken) }, select: pick });
+      attendee = found && found.eventId === eventId ? found : null;
+    } else {
+      // typed ticket number (the "#F4C7086A" printed on the ticket) = first 8 chars of the token
+      const code = String(ticketNumber).replace(/[^0-9a-z]/gi, "").toLowerCase();
+      if (code.length < 6 || code.length > 12) {
+        return NextResponse.json({ error: "Ticket number looks wrong", message: "It's the 8-character code under the QR, like #F4C7086A." }, { status: 400 });
+      }
+      const matches = await prisma.attendee.findMany({ where: { eventId, ticketToken: { startsWith: code } }, select: pick, take: 2 });
+      if (matches.length > 1) {
+        return NextResponse.json({ error: "More than one match", message: "Type all 8 characters of the ticket number." }, { status: 400 });
+      }
+      attendee = matches[0];
+    }
 
     if (!attendee) {
       return NextResponse.json(
@@ -94,21 +109,19 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
-    const updatedAttendee = (await prisma.attendee.findUnique({ where: { id: attendee.id } }))!;
+    const checkedInAt = new Date();
 
     return NextResponse.json(
       {
         success: true,
         message: "Check-in successful!",
         attendee: {
-          id: updatedAttendee.id,
-          firstName: updatedAttendee.firstName,
-          lastName: updatedAttendee.lastName,
-          email: updatedAttendee.email,
-          phone: updatedAttendee.phone,
-          class: updatedAttendee.class,
-          section: updatedAttendee.section,
-          checkedInAt: updatedAttendee.checkedInAt,
+          id: attendee.id,
+          firstName: attendee.firstName,
+          lastName: attendee.lastName,
+          class: attendee.class,
+          section: attendee.section,
+          checkedInAt,
         },
       },
       { status: 200 }

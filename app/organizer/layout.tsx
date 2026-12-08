@@ -36,6 +36,9 @@ export default function OrganizerLayout({ children }: { children: ReactNode }) {
 
   if (isMobile === null) return <div className="min-h-screen bg-[#fafaf9]" />;
 
+  // the phone scanner is fullscreen and has its own log out button
+  if (isMobile && onScanner) return <>{children}</>;
+
   if (isMobile) {
     const logout = async () => {
       await fetch("/api/organizer/logout", { method: "POST" }).catch(() => {});
