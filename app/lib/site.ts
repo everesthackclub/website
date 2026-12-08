@@ -6,8 +6,8 @@ export const SITE_URL = "https://www.everesthackclub.com";
 export const CONTACT_EMAIL = "everesthackclub@gmail.com";
 
 export const WHATSAPP_URL = "https://wa.me/9779709154661";
-// clubs.hackclub.com platform is down for now, so "join" goes to WhatsApp
-export const JOIN_URL = WHATSAPP_URL;
+// "join the club" → our WhatsApp community group (clubs.hackclub.com is down for now)
+export const JOIN_URL = "https://chat.whatsapp.com/IDvvGy1SLOy9ujWHbgfYvQ?mode=gi_t";
 export const DISCORD_URL = "https://discord.gg/PxQzVuu4M";
 
 export const SOCIALS = [
@@ -54,7 +54,7 @@ export const FAQS = [
   },
   {
     q: "How do I join?",
-    a: "Just message us on WhatsApp (tap \"join the club\" on this page) or say hello in our Discord. We'll add you to the club chat and let you know about the next session. That's it — you're in.",
+    a: "Tap \"join the club\" on this page to join our WhatsApp group, or say hello in our Discord. That's where we announce every session. That's it — you're in.",
   },
   {
     q: "How do I get in touch?",

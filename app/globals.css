@@ -270,3 +270,59 @@ body {
 /* organizer admin */
 @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
 @keyframes popIn { from { opacity: 0; transform: translateY(6px) scale(.98) } to { opacity: 1; transform: none } }
+
+/* ticket page */
+@keyframes holo {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes ticketIn {
+  from { opacity: 0; transform: translateY(24px) rotate(-2deg) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes stampIn {
+  0% { opacity: 0; transform: rotate(-14deg) scale(2.2); }
+  70% { opacity: 1; transform: rotate(-14deg) scale(.92); }
+  100% { opacity: 1; transform: rotate(-14deg) scale(1); }
+}
+.holo-strip {
+  background: linear-gradient(90deg, #e11d48, #f59e0b, #65c3b5, #5e6fe5, #c026d3, #e11d48);
+  background-size: 200% 100%;
+  animation: holo 4s linear infinite;
+}
+
+/* ticket tear-open reveal */
+@keyframes tearTop {
+  0% { transform: none; }
+  20% { transform: translate(0, -10px) rotate(-3deg); }
+  100% { transform: translate(-14%, -170%) rotate(-28deg); opacity: 0; }
+}
+@keyframes tearBottom {
+  0% { transform: none; }
+  25% { transform: translate(0, 8px) rotate(1.5deg); }
+  100% { transform: translate(6%, 150%) rotate(10deg); opacity: 0; }
+}
+@keyframes ticketReveal {
+  0% { opacity: 0; transform: perspective(1200px) translateY(40px) rotateX(35deg) scale(.88); }
+  60% { opacity: 1; transform: perspective(1200px) translateY(-8px) rotateX(-4deg) scale(1.03); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes confetti {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)); }
+}
+@keyframes tearHint {
+  0%, 100% { transform: rotate(0); }
+  10% { transform: rotate(-1.2deg); }
+  20% { transform: rotate(1.2deg); }
+  30% { transform: rotate(-.6deg); }
+  40% { transform: rotate(0); }
+}
+@keyframes scissors {
+  0%, 100% { left: 4%; }
+  50% { left: calc(96% - 28px); }
+}
+@keyframes ticketFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
