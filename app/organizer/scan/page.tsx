@@ -61,6 +61,7 @@ export default function ScannerPage() {
   const [recent, setRecent] = useState<Recent[]>([]);
   const [code, setCode] = useState("");
   const [panelOpen, setPanelOpen] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
 
   // auth + events
   useEffect(() => {
@@ -195,15 +196,18 @@ export default function ScannerPage() {
     e.preventDefault();
     if (code.length < 6) return;
     const ok = await checkIn({ ticketNumber: code });
-    if (ok) {
-      setCode("");
-      setPanelOpen(false);
-    }
+    if (ok) closeCodeEntry();
   };
 
+  // focus inside the tap itself so phones actually open the keyboard
   const openCodeEntry = () => {
-    setPanelOpen(true);
-    setTimeout(() => codeInputRef.current?.focus(), 250);
+    codeInputRef.current?.focus();
+    setCodeOpen(true);
+  };
+  const closeCodeEntry = () => {
+    codeInputRef.current?.blur();
+    setCodeOpen(false);
+    setCode("");
   };
 
   const logout = async () => {
@@ -346,7 +350,7 @@ export default function ScannerPage() {
           key={result.id}
           type="button"
           onClick={() => setResult(null)}
-          className="absolute inset-x-4 top-[max(70px,calc(env(safe-area-inset-top)+58px))] z-20 mx-auto max-w-md animate-[popIn_.18s_ease-out] rounded-3xl p-5 text-left shadow-2xl"
+          className="absolute inset-x-4 top-[max(70px,calc(env(safe-area-inset-top)+58px))] z-[60] mx-auto max-w-md animate-[popIn_.18s_ease-out] rounded-3xl p-5 text-left shadow-2xl"
           style={{ background: result.kind === "ok" ? "#065f46" : result.kind === "already" ? "#92400e" : "#991b1b" }}
         >
           <div className="flex items-center gap-4">
@@ -375,6 +379,46 @@ export default function ScannerPage() {
         </button>
       )}
 
+      {/* ticket-number entry — pinned to the top so the keyboard never covers it */}
+      <div
+        className={`absolute inset-0 z-40 bg-black/60 transition-opacity duration-200 ${codeOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        onClick={closeCodeEntry}
+      />
+      <form
+        onSubmit={submitCode}
+        className={`absolute inset-x-0 top-0 z-50 border-b border-white/10 bg-[#141211] p-4 pt-[max(16px,env(safe-area-inset-top))] shadow-2xl transition-transform duration-250 ease-[cubic-bezier(.2,.9,.3,1)] ${
+          codeOpen ? "translate-y-0" : "-translate-y-[110%]"
+        }`}
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <p className="text-sm font-semibold">Type the code under the QR</p>
+          <button type="button" onClick={closeCodeEntry} className="text-sm font-semibold text-white/50">
+            Cancel
+          </button>
+        </div>
+        <div className="flex gap-2">
+          <div className="flex min-w-0 flex-1 items-center rounded-2xl border border-white/15 bg-white/[0.06] focus-within:border-white/40">
+            <span className="pl-4 font-mono text-lg text-white/40">#</span>
+            <input
+              ref={codeInputRef}
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 8))}
+              placeholder="CF26A3A6"
+              autoCapitalize="characters"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              tabIndex={codeOpen ? 0 : -1}
+              className="w-full min-w-0 bg-transparent py-3.5 pl-1.5 pr-3 font-mono text-lg tracking-[0.18em] text-white placeholder:text-white/20 outline-none"
+            />
+          </div>
+          <button type="submit" disabled={code.length < 6 || checking} className="shrink-0 rounded-2xl px-5 font-semibold text-white transition disabled:opacity-30" style={{ background: RED }}>
+            Check in
+          </button>
+        </div>
+      </form>
+
       {/* bottom sheet (phone) / side drawer (desktop) */}
       <div
         className={`absolute inset-0 z-30 bg-black/50 transition-opacity duration-200 ${panelOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
@@ -386,11 +430,8 @@ export default function ScannerPage() {
         }`}
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20 lg:hidden" />
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/40">Checked in this session</p>
-            <p className="mt-1 text-5xl font-bold tabular-nums tracking-tight">{checkedIn}</p>
-          </div>
+        <div className="flex items-center justify-between">
+          <p className="text-lg font-semibold">Recent scans</p>
           <button
             type="button"
             onClick={() => setPanelOpen(false)}
@@ -404,32 +445,7 @@ export default function ScannerPage() {
           </button>
         </div>
 
-        <form onSubmit={submitCode} className="mt-6">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-white/40">Ticket number</p>
-          <div className="flex gap-2">
-            <div className="flex min-w-0 flex-1 items-center rounded-2xl border border-white/10 bg-white/[0.06] focus-within:border-white/30">
-              <span className="pl-4 font-mono text-lg text-white/40">#</span>
-              <input
-                ref={codeInputRef}
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 8))}
-                placeholder="CF26A3A6"
-                autoCapitalize="characters"
-                autoComplete="off"
-                spellCheck={false}
-                enterKeyHint="go"
-                className="w-full min-w-0 bg-transparent py-3.5 pl-1.5 pr-3 font-mono text-lg tracking-[0.18em] text-white placeholder:text-white/20 outline-none"
-              />
-            </div>
-            <button type="submit" disabled={code.length < 6 || checking} className="shrink-0 rounded-2xl px-5 font-semibold text-white transition disabled:opacity-30" style={{ background: RED }}>
-              Check in
-            </button>
-          </div>
-          <p className="mt-2 text-xs text-white/35">The code printed under the QR, for when it won&apos;t scan.</p>
-        </form>
-
-        <div className="mt-6">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/40">Recent</p>
+        <div className="mt-3">
           {recent.length === 0 ? (
             <p className="py-6 text-center text-sm text-white/30">Scans from this session show up here</p>
           ) : (
