@@ -6,6 +6,7 @@ import Carousel from "./components/Carousel";
 import EventCarousel from "./components/EventCarousel";
 import { MailIcon } from "./components/icons";
 import HomeNav from "./components/HomeNav";
+import { getClubStats } from "./lib/stats";
 import {
   JOIN_URL,
   WHATSAPP_URL,
@@ -84,7 +85,19 @@ const eventSlides = [
   },
 ];
 
+// live numbers refresh every 10 min
+export const revalidate = 600;
+
 export default async function Home() {
+  const stats = await getClubStats();
+  const statItems = stats
+    ? [
+        { value: stats.sessions, label: stats.sessions === 1 ? "session held" : "sessions held", color: "#e11d48" },
+        { value: stats.people, label: "hackers signed up", color: "#5e6fe5" },
+        { value: stats.checkIns, label: "check-ins at the door", color: "#65c3b5" },
+        { value: stats.classes, label: stats.classes === 1 ? "grade represented" : "grades represented", color: "#f59e0b" },
+      ].filter((s) => s.value > 0)
+    : [];
   return (
     <div className="min-h-screen bg-grid pointer-events-none">
       {/* Cool Top Bar */}
@@ -187,6 +200,30 @@ export default async function Home() {
         </div>
       </div>
 
+      {/* Live numbers */}
+      {statItems.length > 0 && (
+        <section className="px-6 sm:px-12 pb-16 bg-white pointer-events-auto">
+          <div className="max-w-5xl mx-auto">
+            <div className={`grid grid-cols-2 ${statItems.length >= 4 ? "lg:grid-cols-4" : statItems.length === 3 ? "lg:grid-cols-3" : ""} gap-4`}>
+              {statItems.map((item) => (
+                <div
+                  key={item.label}
+                  className="bg-white border-4 border-[#473b47] rounded-2xl p-6 text-center shadow-[6px_6px_0_0_#473b47]"
+                >
+                  <p className="text-5xl sm:text-6xl font-black tabular-nums" style={{ color: item.color }}>
+                    {item.value}
+                  </p>
+                  <p className="mt-2 font-bold text-[#473b47]">{item.label}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-5 text-center text-sm font-medium text-[#473b47]/60">
+              Live from our RSVP &amp; check-in system
+            </p>
+          </div>
+        </section>
+      )}
+
       {/* Info Section with Stickers */}
       <section className="relative px-6 sm:px-12 py-20 bg-white">
         {/* More Stickers */}
@@ -267,8 +304,9 @@ export default async function Home() {
             {/* Card Content */}
             <div className="p-8 sm:p-12">
               <p className="text-xl text-[#473b47] leading-relaxed mb-8">
-                Our weekly meetup where members gathered to work on projects, learn new skills, and ship together. 
-                From beginners writing their first lines of code to advanced developers building complex apps — everyone learned something new.
+                <b>Session #1 (Sept 19)</b> kicked things off: everyone got set up with the tools and started their first projects.{' '}
+                <b>Session #2 (Dec 5)</b> was all about the web: every student built and styled their own personal website with HTML &amp; CSS and pushed it to GitHub.{' '}
+                We meet every week, and there&apos;s a lot more coming.
               </p>
 
               {/* CTA */}
@@ -402,6 +440,63 @@ export default async function Home() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Hack Week teaser */}
+      <section className="relative px-6 sm:px-12 py-20 bg-white pointer-events-auto overflow-hidden">
+        <div className="relative max-w-5xl mx-auto rounded-3xl border-4 border-[#473b47] bg-[#1c1917] text-white shadow-[10px_10px_0_0_#e11d48] overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-[0.08]"
+            style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "22px 22px" }}
+          />
+          <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-[#e11d48] opacity-30 blur-3xl" />
+          <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-[#5e6fe5] opacity-25 blur-3xl" />
+
+          <div className="relative grid lg:grid-cols-[1.4fr_1fr] gap-10 p-8 sm:p-12 items-center">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-sm font-bold">
+                <span className="w-2 h-2 rounded-full bg-[#e11d48] animate-pulse" />
+                coming soon
+              </span>
+              <h2 className="mt-6 text-6xl sm:text-7xl font-black tracking-tight leading-none">
+                hack <span className="text-[#e11d48]">week</span>
+              </h2>
+              <p className="mt-6 text-xl text-white/80 max-w-xl leading-relaxed">
+                Our biggest event yet. A full week of building: workshops for beginners, time to work on real projects, food, and demos at the end where everyone shows what they made.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 items-center rounded-full bg-[#e11d48] px-6 font-bold text-lg transition hover:scale-105 active:scale-100"
+                >
+                  get notified on WhatsApp →
+                </a>
+                <Link
+                  href="/sponsor"
+                  className="inline-flex h-12 items-center rounded-full border-2 border-white/40 px-6 font-bold text-lg transition hover:bg-white/10"
+                >
+                  help make it happen
+                </Link>
+              </div>
+            </div>
+
+            <ul className="grid grid-cols-2 gap-3">
+              {[
+                { k: "7", v: "days of building" },
+                { k: "0", v: "experience needed" },
+                { k: "Rs 0", v: "free for students" },
+                { k: "1", v: "demo day to show off" },
+              ].map((x) => (
+                <li key={x.v} className="rounded-2xl bg-white/5 border border-white/15 p-5">
+                  <p className="text-3xl font-black">{x.k}</p>
+                  <p className="mt-1 text-sm font-semibold text-white/70">{x.v}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

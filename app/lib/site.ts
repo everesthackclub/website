@@ -54,7 +54,7 @@ export const FAQS = [
   },
   {
     q: "How do I join?",
-    a: "Sign up through the join link on this page, then say hello in our WhatsApp or Discord community. That's it — you're in.",
+    a: "Just message us on WhatsApp (tap \"join the club\" on this page) or say hello in our Discord. We'll add you to the club chat and let you know about the next session. That's it — you're in.",
   },
   {
     q: "How do I get in touch?",

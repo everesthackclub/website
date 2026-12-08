@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import HomeNav from "../components/HomeNav";
 import DraggableSticker from "../components/DraggableSticker";
-import { prisma } from "@/app/lib/prisma";
+import { getClubStats } from "@/app/lib/stats";
 import { CONTACT_EMAIL, FOUNDERS, SOCIALS, WHATSAPP_URL } from "../lib/site";
 
 export const metadata: Metadata = {
@@ -17,21 +17,6 @@ export const revalidate = 600;
 
 const MAIL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsorship – Everest Hack Club")}`;
 const LINKEDIN = SOCIALS.find((s) => s.name === "LinkedIn")?.href;
-
-async function getStats() {
-  try {
-    const [sessions, people, checkIns, classes] = await Promise.all([
-      prisma.event.count({ where: { OR: [{ isCompleted: true }, { date: { lt: new Date() } }] } }),
-      prisma.attendee.groupBy({ by: ["email"] }).then((r) => r.length),
-      prisma.attendee.count({ where: { isCheckedIn: true } }),
-      prisma.attendee.groupBy({ by: ["class"] }).then((r) => r.length),
-    ]);
-    return { sessions, people, checkIns, classes };
-  } catch (e) {
-    console.error("sponsor stats:", e);
-    return null;
-  }
-}
 
 // edit these freely — they're what a sponsor reads first
 const fundUses = [
@@ -85,7 +70,7 @@ function Check() {
 }
 
 export default async function SponsorPage() {
-  const stats = await getStats();
+  const stats = await getClubStats();
   const statItems = stats
     ? [
         { value: stats.sessions, label: stats.sessions === 1 ? "session held" : "sessions held" },
