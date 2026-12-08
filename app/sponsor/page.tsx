@@ -71,7 +71,7 @@ const builtPhotos = [
   { src: "/events/past/second-session/session2-3.webp", caption: "Seeing their own site in the browser" },
   { src: "/events/past/second-session/session2-5.webp", caption: "\u201c2nd session of hackclub, its cool and fun\u201d" },
   { src: "/events/past/second-session/session2-4.webp", caption: "First HTML page, first image" },
-  { src: "/events/past/second-session/session2-6.webp", caption: "Every student shipped their own page" },
+  { src: "/events/past/second-session/session2-7.webp", caption: "Helping each other debug, side by side" },
 ];
 
 function Check() {
@@ -200,6 +200,20 @@ export default async function SponsorPage() {
               Real photos from Hack Session #2 (Dec 5, 2026): every student coded and styled their own website from scratch.
             </p>
           </div>
+          <figure className="mb-4 overflow-hidden rounded-2xl border-4 border-[#473b47] bg-white">
+            <div className="relative aspect-[4/3] sm:aspect-[16/9]">
+              <Image
+                src="/events/past/second-session/group-photo.webp"
+                alt="Everest Hack Club members after a hack session"
+                fill
+                sizes="(max-width: 1152px) 100vw, 1152px"
+                className="object-cover object-[50%_70%]"
+              />
+            </div>
+            <figcaption className="border-t-4 border-[#473b47] px-3 py-2 text-sm font-bold text-[#473b47]">
+              The crew after a session: students from different schools, all coding together
+            </figcaption>
+          </figure>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
             {builtPhotos.map((p) => (
               <figure key={p.src} className="overflow-hidden rounded-2xl border-4 border-[#473b47] bg-white">
