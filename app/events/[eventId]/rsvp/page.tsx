@@ -176,7 +176,12 @@ export default function EventRSVPPage({ params }: { params: Promise<{ eventId: s
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#1c1917] mb-2">
               {event.name}
             </h1>
-            <p className="text-[#57534e] text-sm sm:text-base">Fill out the form below to reserve your spot</p>
+            {event.description && (
+              <p className="text-[#57534e] text-sm sm:text-base max-w-lg mx-auto mb-2">{event.description}</p>
+            )}
+            <p className="text-[#78716c] text-sm">
+              {new Date(event.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · {event.time} · {event.location}
+            </p>
           </div>
         </div>
 

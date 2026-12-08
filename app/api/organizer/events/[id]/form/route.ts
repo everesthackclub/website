@@ -15,6 +15,10 @@ export async function PATCH(
     const { isFormOpen } = await request.json();
     const { id } = await params;
 
+    if (typeof isFormOpen !== 'boolean') {
+      return NextResponse.json({ error: 'isFormOpen must be a boolean' }, { status: 400 });
+    }
+
     const event = await prisma.event.update({
       where: { id },
       data: { isFormOpen },

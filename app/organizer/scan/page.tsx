@@ -38,6 +38,13 @@ export default function ScannerPage() {
   const [cameraError, setCameraError] = useState<string>("");
   const [isMobile, setIsMobile] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [recent, setRecent] = useState<{ at: number; ok: boolean; name: string; note: string }[]>([]);
+
+  useEffect(() => {
+    if (!scanResult) return;
+    const name = scanResult.attendee ? `${scanResult.attendee.firstName} ${scanResult.attendee.lastName}` : "Unknown ticket";
+    setRecent((r) => [{ at: Date.now(), ok: scanResult.success, name, note: scanResult.success ? "Checked in" : scanResult.error || "Failed" }, ...r].slice(0, 30));
+  }, [scanResult]);
   const codeReaderRef = useRef<BrowserQRCodeReader | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const lastScanRef = useRef<string>("");
@@ -45,7 +52,7 @@ export default function ScannerPage() {
 
   // Sound effects
   const playSound = (type: 'success' | 'error' | 'warning') => {
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
     
@@ -102,14 +109,17 @@ export default function ScannerPage() {
 
         const eventsRes = await fetch("/api/events");
         const eventsData = await eventsRes.json();
-        setEvents(eventsData.events || []);
-        
-        // Auto-select active event
-        const activeEvent = eventsData.events?.find((e: Event) => e.isActive);
+        // completed events can't be scanned into; live one goes first
+        const open: Event[] = (eventsData.events || [])
+          .filter((e: Event & { isCompleted?: boolean }) => !e.isCompleted)
+          .sort((a: Event, b: Event) => Number(b.isActive) - Number(a.isActive));
+        setEvents(open);
+
+        const activeEvent = open.find((e) => e.isActive);
         if (activeEvent) {
           setSelectedEventId(activeEvent.id);
-        } else if (eventsData.events?.length > 0) {
-          setSelectedEventId(eventsData.events[0].id);
+        } else if (open.length > 0) {
+          setSelectedEventId(open[0].id);
         }
 
         setIsAuthenticated(true);
@@ -235,7 +245,8 @@ export default function ScannerPage() {
             }
           }
         );
-      } catch (error: any) {
+      } catch (err) {
+        const error = err as { name?: string; message?: string };
         console.error("Scanner error:", error);
         setCameraError(
           error?.name === "NotAllowedError"
@@ -375,10 +386,9 @@ export default function ScannerPage() {
             
             {/* Instructions */}
             {!scanResult && isScanning && !isProcessing && (
-              <div className="bg-white p-4 border-t border-[#e7e5e4]">
-                <p className="text-center text-[#57534e] font-medium">
-                  Align QR code within the frame
-                </p>
+              <div className="bg-white p-4 border-t border-[#e7e5e4] flex items-center justify-between">
+                <p className="text-[#57534e] text-sm font-medium">Align the QR code in the frame</p>
+                <p className="text-sm text-[#1c1917] font-semibold tabular-nums">{recent.filter((r) => r.ok).length} checked in</p>
               </div>
             )}
             
@@ -410,6 +420,9 @@ export default function ScannerPage() {
                           {scanResult.attendee.firstName} {scanResult.attendee.lastName}
                         </p>
                       )}
+                      {!scanResult.success && scanResult.message && (
+                        <p className="text-xs opacity-80 mt-1">{scanResult.message}</p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -423,11 +436,13 @@ export default function ScannerPage() {
 
   // Desktop view with sidebar
   return (
-    <main className="flex-1 overflow-auto p-6 lg:p-8 max-w-5xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl lg:text-4xl font-black text-[#1c1917] mb-4">Scanner</h1>
-          
-          <label className="block text-sm font-bold text-[#1c1917] mb-2">Select Event</label>
+    <main className="flex-1 min-w-0 overflow-auto">
+      <div className="max-w-6xl mx-auto px-8 py-8">
+        <div className="mb-6 flex items-end justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[#1c1917]">Scanner</h1>
+            <p className="text-sm text-[#78716c] mt-1">Point a ticket QR code at your webcam. On a phone, open this page to scan.</p>
+          </div>
           <select
             value={selectedEventId}
             onChange={(e) => {
@@ -439,9 +454,9 @@ export default function ScannerPage() {
               setSelectedEventId(e.target.value);
               setIsScanning(false);
             }}
-            className="w-full max-w-md px-4 py-3 border border-[#e7e5e4] rounded-lg text-[#1c1917] font-bold focus:outline-none focus:ring-2 focus:ring-[#ec3750]"
+            className="h-10 min-w-[260px] px-3 border border-[#e7e5e4] rounded-lg bg-white text-sm font-semibold text-[#1c1917] focus:outline-none focus:ring-2 focus:ring-[#1c1917]/10"
           >
-            <option value="">Select Event</option>
+            <option value="">Select event</option>
             {events.map((event) => (
               <option key={event.id} value={event.id}>
                 {event.name} {event.isActive && "(Active)"}
@@ -450,8 +465,16 @@ export default function ScannerPage() {
           </select>
         </div>
 
+        {events.length === 0 && (
+          <div className="bg-white rounded-xl border border-[#e7e5e4] py-14 text-center">
+            <p className="text-sm font-semibold text-[#1c1917]">No open events</p>
+            <p className="text-sm text-[#78716c] mt-1">Create an event or reopen one to start checking people in.</p>
+          </div>
+        )}
+
         {selectedEventId && (
-          <>
+          <div className="grid xl:grid-cols-[1fr_300px] gap-6">
+          <div>
             {cameraError && (
               <div className="p-6 bg-red-50 border border-red-200 rounded-2xl mb-6">
                 <p className="text-red-700 font-bold text-center mb-3">{cameraError}</p>
@@ -463,7 +486,7 @@ export default function ScannerPage() {
                 </button>
               </div>
             )}
-            <div className="bg-black rounded-2xl overflow-hidden mb-6 relative flex items-center justify-center" style={{ minHeight: '500px', maxHeight: '70vh' }}>
+            <div className="bg-black rounded-xl overflow-hidden relative flex items-center justify-center" style={{ minHeight: '480px', maxHeight: '70vh' }}>
               <video
                 ref={videoRef}
                 className="absolute inset-0 w-full h-full object-cover"
@@ -532,6 +555,31 @@ export default function ScannerPage() {
               )}
             </div>
 
+          </div>
+
+          <aside className="bg-white rounded-xl border border-[#e7e5e4] overflow-hidden self-start">
+            <div className="flex items-center justify-between px-4 h-12 border-b border-[#f0efed]">
+              <p className="text-sm font-semibold text-[#1c1917]">This session</p>
+              <p className="text-xs text-[#78716c] tabular-nums">{recent.filter((r) => r.ok).length} checked in</p>
+            </div>
+            {recent.length === 0 ? (
+              <p className="px-4 py-10 text-center text-sm text-[#a8a29e]">Scans will show up here</p>
+            ) : (
+              <ul className="max-h-[60vh] overflow-auto divide-y divide-[#f5f5f4]">
+                {recent.map((r) => (
+                  <li key={r.at} className="flex items-center gap-3 px-4 py-2.5">
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${r.ok ? "bg-green-500" : "bg-red-500"}`} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-[#1c1917] truncate">{r.name}</p>
+                      <p className={`text-xs ${r.ok ? "text-[#78716c]" : "text-red-600"}`}>{r.note}</p>
+                    </div>
+                    <span className="text-xs text-[#a8a29e] tabular-nums">{new Date(r.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </aside>
+
             {scanResult && (
               <div className={`fixed top-8 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md animate-slide-down`}>
                 <div className={`rounded-2xl border-2 p-5 backdrop-blur-xl shadow-2xl ${
@@ -552,13 +600,17 @@ export default function ScannerPage() {
                           {scanResult.attendee.firstName} {scanResult.attendee.lastName}
                         </p>
                       )}
+                      {!scanResult.success && scanResult.message && (
+                        <p className="text-sm opacity-80 mt-1">{scanResult.message}</p>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
             )}
-          </>
+          </div>
         )}
-      </main>
+      </div>
+    </main>
   );
 }

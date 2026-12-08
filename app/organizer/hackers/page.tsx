@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Page, PageHeader, StatRow, Card, Th, Td, Empty, Loader, SearchInput, Progress, fmtDate, pct } from "../ui";
+import { Page, PageHeader, StatRow, Card, Th, Td, Empty, Loader, SearchInput, Progress, btn, fmtDate, pct, downloadCsv } from "../ui";
 
 interface Hacker {
   id: string;
@@ -61,7 +61,24 @@ export default function HackersPage() {
 
   return (
     <Page>
-      <PageHeader title="Hackers" subtitle="Everyone who has RSVP’d to any event, grouped by email." />
+      <PageHeader
+        title="Hackers"
+        subtitle="Everyone who has RSVP’d to any event, grouped by email."
+        actions={
+          <button
+            className={btn.secondary}
+            disabled={rows.length === 0}
+            onClick={() =>
+              downloadCsv("hackers.csv", [
+                ["First name", "Last name", "Email", "Phone", "Class", "Section", "Events RSVP'd", "Events attended", "First RSVP"],
+                ...rows.map((h) => [h.firstName, h.lastName, h.email, h.phone, h.class, h.section, h.totalEvents, h.totalCheckIns, fmtDate(h.joinedAt)]),
+              ])
+            }
+          >
+            Export {rows.length !== hackers.length ? "filtered " : ""}CSV
+          </button>
+        }
+      />
 
       <StatRow
         items={[

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import Link from "next/link";
 import CopyRsvpLink from "@/app/components/CopyRsvpLink";
-import { Page, PageHeader, Card, Th, Td, EventStatus, FormStatus, Progress, Empty, Loader, btn, fmtDate } from "../ui";
+import { Page, PageHeader, Card, Th, Td, EventStatus, FormStatus, Progress, Empty, Loader, SearchInput, Toast, btn, fmtDate } from "../ui";
 
 interface EventItem {
   id: string;
@@ -21,8 +22,11 @@ interface EventItem {
 
 type Filter = "all" | "upcoming" | "completed";
 
-export default function EventsPage() {
+function EventsList() {
   const router = useRouter();
+  const sp = useSearchParams();
+  const [q, setQ] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -44,6 +48,14 @@ export default function EventsPage() {
     loadEvents();
   }, [loadEvents]);
 
+  useEffect(() => {
+    if (!sp.get("deleted")) return;
+    setToast("Event deleted");
+    router.replace("/organizer/events");
+    const t = setTimeout(() => setToast(null), 2400);
+    return () => clearTimeout(t);
+  }, [sp, router]);
+
   const patch = async (e: EventItem, url: string, body: object) => {
     setBusyId(e.id);
     try {
@@ -56,8 +68,13 @@ export default function EventsPage() {
   };
 
   const shown = useMemo(
-    () => events.filter((e) => (filter === "all" ? true : filter === "completed" ? e.isCompleted : !e.isCompleted)),
-    [events, filter]
+    () =>
+      events.filter(
+        (e) =>
+          (filter === "all" ? true : filter === "completed" ? e.isCompleted : !e.isCompleted) &&
+          (!q.trim() || `${e.name} ${e.location}`.toLowerCase().includes(q.trim().toLowerCase()))
+      ),
+    [events, filter, q]
   );
 
   if (isLoading) return <Loader />;
@@ -72,7 +89,8 @@ export default function EventsPage() {
         actions={<Link href="/organizer/events/new" className={btn.brand}>+ New event</Link>}
       />
 
-      <div className="flex items-center gap-1 mb-4">
+      <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+      <div className="flex items-center gap-1">
         {(["all", "upcoming", "completed"] as Filter[]).map((f) => (
           <button
             key={f}
@@ -84,6 +102,8 @@ export default function EventsPage() {
             {f} <span className="text-[#a8a29e] tabular-nums ml-0.5">{counts[f]}</span>
           </button>
         ))}
+      </div>
+      <SearchInput value={q} onChange={setQ} placeholder="Search events" />
       </div>
 
       <Card className="overflow-hidden">
@@ -158,6 +178,15 @@ export default function EventsPage() {
           </table>
         )}
       </Card>
+      <Toast msg={toast} />
     </Page>
+  );
+}
+
+export default function EventsPage() {
+  return (
+    <Suspense fallback={<Loader />}>
+      <EventsList />
+    </Suspense>
   );
 }
