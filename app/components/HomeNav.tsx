@@ -43,12 +43,6 @@ export default function HomeNav() {
         >
           contact
         </Link>
-        <Link
-          href="/sponsor"
-          className="text-base text-[#e11d48] font-bold hover:text-[#be123c] transition-colors"
-        >
-          sponsor us
-        </Link>
         <p className="text-base text-[#473b47]">
           join us:{" "}
           <a
@@ -104,13 +98,6 @@ export default function HomeNav() {
               className="px-4 py-3 text-[#473b47] font-bold rounded-lg hover:bg-[#f0f0f0] transition-colors"
             >
               contact
-            </Link>
-            <Link
-              href="/sponsor"
-              onClick={() => setIsMenuOpen(false)}
-              className="px-4 py-3 text-[#e11d48] font-bold rounded-lg hover:bg-[#f0f0f0] transition-colors"
-            >
-              sponsor us
             </Link>
             <a
               href={JOIN_URL}
