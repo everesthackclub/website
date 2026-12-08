@@ -24,6 +24,43 @@ const eventDetails = [
   },
 ];
 
+// Sessions we've already run, with real photos
+const pastSessions = [
+  {
+    number: 2,
+    title: 'Hack Session #2: Build Your Own Website',
+    date: 'Dec 5, 2026',
+    summary:
+      'Every student coded and styled their own personal website from scratch with HTML & CSS, added their own images, and saved their work to GitHub.',
+    highlights: ['First HTML & CSS websites', 'Personal portfolio pages', 'First Git commits'],
+    cover: '/events/past/second-session/group-photo.webp',
+    photos: [
+      '/events/past/second-session/session2-1.webp',
+      '/events/past/second-session/session2-2.webp',
+      '/events/past/second-session/session2-7.webp',
+      '/events/past/second-session/session2-5.webp',
+    ],
+  },
+  {
+    number: 1,
+    title: 'Hack Session #1: Kickoff & Onboarding',
+    date: 'Sept 19, 2026',
+    summary:
+      'Our very first session. Members got set up with the tools they need, met the team, and started building together, beginners and experienced coders side by side.',
+    highlights: ['Club kickoff', 'Tool & account setup', 'First projects started'],
+    cover: '/events/past/first-weekly-workshop/IMG_1128.webp',
+    photos: [
+      '/events/past/first-weekly-workshop/IMG_1133.webp',
+      '/events/past/first-weekly-workshop/IMG_1141.jpeg',
+      '/events/past/first-weekly-workshop/IMG_1142.jpeg',
+      '/events/past/first-weekly-workshop/IMG_1140.webp',
+    ],
+  },
+];
+
+// anything on/before this date is covered by pastSessions above
+const SHOWCASE_UNTIL = new Date('2026-12-06T00:00:00Z');
+
 export default async function EventsPage() {
   let upcomingEvents: Awaited<ReturnType<typeof prisma.event.findMany>> = [];
   let pastEvents: Awaited<ReturnType<typeof prisma.event.findMany>> = [];
@@ -38,7 +75,8 @@ export default async function EventsPage() {
     });
 
     pastEvents = await prisma.event.findMany({
-      where: { 
+      where: {
+        date: { gt: SHOWCASE_UNTIL },
         OR: [
           { isActive: false },
           { date: { lt: new Date() } }
@@ -203,12 +241,79 @@ export default async function EventsPage() {
         </div>
       </section>
 
+      {/* Previous sessions (static, with photos) */}
+      <section className="px-6 sm:px-12 py-16 bg-gradient-to-br from-[#f3faff] to-[#e8f3ff]">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-4xl sm:text-5xl font-black text-[#473b47] mb-4 text-center">
+            previous sessions
+          </h2>
+          <p className="text-xl text-[#473b47] text-center mb-12 max-w-2xl mx-auto">
+            What we&apos;ve already built together, in real photos.
+          </p>
+
+          <div className="space-y-12">
+            {pastSessions.map((session) => (
+              <article
+                key={session.number}
+                className="bg-white border-4 border-[#473b47] rounded-2xl overflow-hidden shadow-lg"
+              >
+                <div className="relative aspect-[16/9] w-full">
+                  <Image
+                    src={session.cover}
+                    alt={session.title}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 1024px"
+                    className="object-cover"
+                  />
+                  <span className="absolute top-4 left-4 px-4 py-2 bg-[#e11d48] text-white rounded-full text-sm font-black uppercase border-2 border-white">
+                    Session #{session.number}
+                  </span>
+                </div>
+
+                <div className="p-6 sm:p-10">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="w-3 h-3 bg-[#e11d48] rounded-full"></span>
+                    <span className="text-sm font-bold text-[#473b47]">{session.date}</span>
+                    <span className="ml-2 px-2.5 py-0.5 bg-[#473b47]/10 text-[#473b47] rounded-full text-xs font-bold uppercase">
+                      completed
+                    </span>
+                  </div>
+                  <h3 className="text-3xl sm:text-4xl font-black text-[#473b47] mb-4">{session.title}</h3>
+                  <p className="text-lg text-[#473b47] leading-relaxed mb-5">{session.summary}</p>
+                  <div className="flex flex-wrap gap-2 mb-8">
+                    {session.highlights.map((h) => (
+                      <span key={h} className="px-3 py-1.5 bg-[#65c3b5] text-white rounded-full text-sm font-bold">
+                        {h}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {session.photos.map((src) => (
+                      <div key={src} className="relative aspect-square overflow-hidden rounded-xl border-4 border-[#473b47]">
+                        <Image
+                          src={src}
+                          alt={`Photo from ${session.title}`}
+                          fill
+                          sizes="(max-width: 640px) 50vw, 25vw"
+                          className="object-cover hover:scale-105 transition-transform"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Past Events Section */}
       {pastEvents.length > 0 && (
-        <section className="px-6 sm:px-12 py-16 bg-gradient-to-br from-[#f3faff] to-[#e8f3ff]">
+        <section className="px-6 sm:px-12 py-16 bg-white">
           <div className="max-w-6xl mx-auto">
             <h2 className="text-4xl sm:text-5xl font-black text-[#473b47] mb-8 text-center">
-              what we&apos;ve done
+              more past events
             </h2>
             <p className="text-xl text-[#473b47] text-center mb-12 max-w-2xl mx-auto">
               A look back at the amazing events, workshops, and hackathons we&apos;ve hosted.

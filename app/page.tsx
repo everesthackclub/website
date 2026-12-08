@@ -17,18 +17,19 @@ import {
 const groupPhotos = [
   '/events/past/second-session/group-photo.webp',
   '/events/landing/IMG_1128.webp',
-  '/events/landing/IMG_1133.webp',
-  '/events/landing/IMG_1134.webp',
-  '/events/landing/IMG_1140.webp',
-  '/events/landing/IMG_1141.jpeg',
-  '/events/landing/IMG_1142.jpeg',
-  '/events/landing/IMG_1143.jpeg',
   '/events/past/second-session/session2-1.webp',
-  '/events/past/second-session/session2-3.webp',
-  '/events/past/second-session/session2-2.webp',
-  '/events/past/second-session/session2-4.webp',
-  '/events/past/second-session/session2-6.webp',
+  '/events/landing/IMG_1133.webp',
   '/events/past/second-session/session2-7.webp',
+  '/events/landing/IMG_1134.webp',
+  '/events/past/second-session/session2-2.webp',
+  '/events/landing/IMG_1140.webp',
+  '/events/past/second-session/session2-5.webp',
+  '/events/landing/IMG_1141.jpeg',
+  '/events/past/second-session/session2-3.webp',
+  '/events/landing/IMG_1142.jpeg',
+  '/events/past/second-session/session2-4.webp',
+  '/events/landing/IMG_1143.jpeg',
+  '/events/past/second-session/session2-6.webp',
 ];
 
 // Event slides data
@@ -37,7 +38,7 @@ const eventSlides = [
     image: '/events/past/second-session/group-photo.webp',
     title: 'The Crew',
     date: 'Hack Sessions 2026',
-    description: 'Students from across Biratnagar, building and learning together.',
+    description: 'The whole crew, building and learning together.',
   },
   {
     image: '/events/past/second-session/session2-1.webp',

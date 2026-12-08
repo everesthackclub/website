@@ -211,7 +211,7 @@ export default async function SponsorPage() {
               />
             </div>
             <figcaption className="border-t-4 border-[#473b47] px-3 py-2 text-sm font-bold text-[#473b47]">
-              The crew after a session: students from different schools, all coding together
+              The crew after a session, building and learning together
             </figcaption>
           </figure>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
@@ -290,7 +290,7 @@ export default async function SponsorPage() {
           <p className="text-sm font-black uppercase tracking-widest text-[#e11d48]">coming up</p>
           <h2 className="mt-2 text-4xl sm:text-5xl font-black text-[#473b47]">Hack Week</h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#473b47]">
-            A week of building for students across Biratnagar — workshops for beginners, time to work on real projects, and demos at the end
+            A week of building for students — workshops for beginners, time to work on real projects, and demos at the end
             where everyone shows what they shipped. Dates will be announced soon.
           </p>
           <p className="mt-4 max-w-2xl text-lg font-bold text-[#473b47]">
