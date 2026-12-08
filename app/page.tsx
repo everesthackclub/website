@@ -444,63 +444,6 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Hack Week teaser */}
-      <section className="relative px-6 sm:px-12 py-20 bg-white pointer-events-auto overflow-hidden">
-        <div className="relative max-w-5xl mx-auto rounded-3xl border-4 border-[#473b47] bg-[#1c1917] text-white shadow-[10px_10px_0_0_#e11d48] overflow-hidden">
-          <div
-            className="absolute inset-0 opacity-[0.08]"
-            style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "22px 22px" }}
-          />
-          <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-[#e11d48] opacity-30 blur-3xl" />
-          <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-[#5e6fe5] opacity-25 blur-3xl" />
-
-          <div className="relative grid lg:grid-cols-[1.4fr_1fr] gap-10 p-8 sm:p-12 items-center">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-sm font-bold">
-                <span className="w-2 h-2 rounded-full bg-[#e11d48] animate-pulse" />
-                coming soon
-              </span>
-              <h2 className="mt-6 text-6xl sm:text-7xl font-black tracking-tight leading-none">
-                hack <span className="text-[#e11d48]">week</span>
-              </h2>
-              <p className="mt-6 text-xl text-white/80 max-w-xl leading-relaxed">
-                Our biggest event yet. A full week of building: workshops for beginners, time to work on real projects, food, and demos at the end where everyone shows what they made.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-12 items-center rounded-full bg-[#e11d48] px-6 font-bold text-lg transition hover:scale-105 active:scale-100"
-                >
-                  get notified on WhatsApp →
-                </a>
-                <Link
-                  href="/sponsor"
-                  className="inline-flex h-12 items-center rounded-full border-2 border-white/40 px-6 font-bold text-lg transition hover:bg-white/10"
-                >
-                  help make it happen
-                </Link>
-              </div>
-            </div>
-
-            <ul className="grid grid-cols-2 gap-3">
-              {[
-                { k: "7", v: "days of building" },
-                { k: "0", v: "experience needed" },
-                { k: "Rs 0", v: "free for students" },
-                { k: "1", v: "demo day to show off" },
-              ].map((x) => (
-                <li key={x.v} className="rounded-2xl bg-white/5 border border-white/15 p-5">
-                  <p className="text-3xl font-black">{x.k}</p>
-                  <p className="mt-1 text-sm font-semibold text-white/70">{x.v}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
       {/* FAQ Section */}
       <section className="relative px-6 sm:px-12 py-16 bg-[#E8F3FF] pointer-events-auto">
         <div className="max-w-4xl mx-auto pointer-events-auto">
