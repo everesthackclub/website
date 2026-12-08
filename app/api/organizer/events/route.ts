@@ -56,14 +56,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const parsed = new Date(date);
+    if (isNaN(parsed.getTime())) {
+      return NextResponse.json({ error: "Invalid date" }, { status: 400 });
+    }
+
+    // there's only ever one live event — new ones go live only if nothing else is
+    const liveCount = await prisma.event.count({ where: { isActive: true, isCompleted: false } });
+
     const event = await prisma.event.create({
       data: {
-        name,
-        description: description || null,
-        date: new Date(date),
-        time,
-        location,
-        isActive: true,
+        name: String(name).trim(),
+        description: description?.trim() || null,
+        date: parsed,
+        time: String(time).trim(),
+        location: String(location).trim(),
+        isActive: liveCount === 0,
+        ...(typeof body.isFormOpen === "boolean" && { isFormOpen: body.isFormOpen }),
       },
     });
 

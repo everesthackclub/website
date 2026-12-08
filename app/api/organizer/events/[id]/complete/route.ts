@@ -15,9 +15,14 @@ export async function PATCH(
     const { isCompleted } = await request.json();
     const { id } = await params;
 
+    if (typeof isCompleted !== 'boolean') {
+      return NextResponse.json({ error: 'isCompleted must be a boolean' }, { status: 400 });
+    }
+
     const event = await prisma.event.update({
       where: { id },
-      data: { isCompleted },
+      // completed events stop being live and close their form
+      data: isCompleted ? { isCompleted, isActive: false, isFormOpen: false } : { isCompleted },
     });
 
     return NextResponse.json({ event });

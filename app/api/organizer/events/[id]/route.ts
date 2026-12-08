@@ -65,9 +65,31 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await request.json();
-    const { name, description, eventDate, location, isActive } = body;
+    const { name, description, time, location, isActive } = body;
+    const rawDate = body.date ?? body.eventDate;
 
-    // If setting this event as active, deactivate all other events
+    let date: Date | undefined;
+    if (rawDate !== undefined) {
+      date = new Date(rawDate);
+      if (isNaN(date.getTime())) {
+        return NextResponse.json({ error: 'Invalid date' }, { status: 400 });
+      }
+    }
+    for (const [k, v] of Object.entries({ name, time, location })) {
+      if (v !== undefined && (typeof v !== 'string' || !v.trim())) {
+        return NextResponse.json({ error: `${k} can't be empty` }, { status: 400 });
+      }
+    }
+
+    const existing = await prisma.event.findUnique({ where: { id }, select: { isCompleted: true } });
+    if (!existing) {
+      return NextResponse.json({ error: 'Event not found' }, { status: 404 });
+    }
+    if (isActive === true && existing.isCompleted) {
+      return NextResponse.json({ error: 'Reopen the event before making it live' }, { status: 400 });
+    }
+
+    // only one live event at a time
     if (isActive === true) {
       await prisma.event.updateMany({
         where: { id: { not: id } },
@@ -78,11 +100,12 @@ export async function PATCH(
     const event = await prisma.event.update({
       where: { id },
       data: {
-        ...(name && { name }),
-        ...(description && { description }),
-        ...(eventDate && { date: new Date(eventDate) }),
-        ...(location && { location }),
-        ...(isActive !== undefined && { isActive })
+        ...(name !== undefined && { name: name.trim() }),
+        ...(description !== undefined && { description: description?.trim() || null }),
+        ...(date && { date }),
+        ...(time !== undefined && { time: time.trim() }),
+        ...(location !== undefined && { location: location.trim() }),
+        ...(typeof isActive === 'boolean' && { isActive })
       }
     });
 
@@ -93,5 +116,26 @@ export async function PATCH(
       { error: 'Failed to update event' },
       { status: 500 }
     );
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    if (!verifyOrganizerJWT(request)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const { id } = await params;
+    // attendees cascade-delete via the schema
+    await prisma.event.delete({ where: { id } });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    if ((error as { code?: string })?.code === 'P2025') {
+      return NextResponse.json({ error: 'Event not found' }, { status: 404 });
+    }
+    console.error('Delete event error:', error);
+    return NextResponse.json({ error: 'Failed to delete event' }, { status: 500 });
   }
 }

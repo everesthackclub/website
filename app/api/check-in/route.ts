@@ -46,6 +46,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!attendee.isApproved) {
+      return NextResponse.json(
+        {
+          error: "Not approved",
+          message: `${attendee.firstName} ${attendee.lastName}'s RSVP was revoked by an organizer.`,
+          attendee: { firstName: attendee.firstName, lastName: attendee.lastName },
+        },
+        { status: 403 }
+      );
+    }
+
     // Check if already checked in
     if (attendee.isCheckedIn) {
       return NextResponse.json(
@@ -68,14 +79,22 @@ export async function POST(request: NextRequest) {
     }
 
     // Check in the attendee
-    const updatedAttendee = await prisma.attendee.update({
-      where: { id: attendee.id },
+    // only flips if still not checked in, so two scanners can't both "win"
+    const { count } = await prisma.attendee.updateMany({
+      where: { id: attendee.id, isCheckedIn: false },
       data: {
         isCheckedIn: true,
         checkedInAt: new Date(),
         checkedInBy: payload.organizerId,
       },
     });
+    if (count === 0) {
+      return NextResponse.json(
+        { error: "Already checked in", attendee: { firstName: attendee.firstName, lastName: attendee.lastName } },
+        { status: 409 }
+      );
+    }
+    const updatedAttendee = (await prisma.attendee.findUnique({ where: { id: attendee.id } }))!;
 
     return NextResponse.json(
       {

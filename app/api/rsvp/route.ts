@@ -52,6 +52,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const tooLong = [firstName, lastName, email, phone, className, section].some(
+      (v) => typeof v !== "string" || v.length > 120
+    );
+    if (tooLong) {
+      return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    }
+
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -108,6 +115,13 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    // two submits at once both pass the duplicate check — the unique index catches it
+    if ((error as { code?: string })?.code === "P2002") {
+      return NextResponse.json(
+        { error: "Email already registered", message: "This email has already been used to RSVP for this event." },
+        { status: 409 }
+      );
+    }
     console.error("RSVP error:", error);
     return NextResponse.json(
       { error: "Internal server error" },

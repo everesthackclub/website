@@ -10,6 +10,10 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // organizer only — this returns phone + email
+    if (!verifyOrganizerJWT(request)) {
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+    }
     const { id } = await params;
 
     const attendee = await prisma.attendee.findUnique({
@@ -58,13 +62,16 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await request.json();
-    const { isApproved } = body;
+    const { isApproved, isCheckedIn } = body;
 
-    if (typeof isApproved !== 'boolean') {
-      return NextResponse.json(
-        { error: 'isApproved must be a boolean' },
-        { status: 400 }
-      );
+    if (isApproved !== undefined && typeof isApproved !== 'boolean') {
+      return NextResponse.json({ error: 'isApproved must be a boolean' }, { status: 400 });
+    }
+    if (isCheckedIn !== undefined && typeof isCheckedIn !== 'boolean') {
+      return NextResponse.json({ error: 'isCheckedIn must be a boolean' }, { status: 400 });
+    }
+    if (isApproved === undefined && isCheckedIn === undefined) {
+      return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
     }
 
     // Check if attendee exists
@@ -79,12 +86,21 @@ export async function PATCH(
     // Update attendee approval status
     const updatedAttendee = await prisma.attendee.update({
       where: { id },
-      data: { isApproved }
+      data: {
+        ...(isApproved !== undefined && { isApproved }),
+        // manual check-in / undo from the admin table
+        ...(isCheckedIn === true && !existingAttendee.isCheckedIn && {
+          isCheckedIn: true,
+          checkedInAt: new Date(),
+          checkedInBy: payload.organizerId,
+        }),
+        ...(isCheckedIn === false && { isCheckedIn: false, checkedInAt: null, checkedInBy: null }),
+      }
     });
 
     return NextResponse.json({
       success: true,
-      message: `Attendee ${isApproved ? 'approved' : 'unapproved'} successfully`,
+      message: 'Attendee updated',
       attendee: updatedAttendee
     });
   } catch (error) {

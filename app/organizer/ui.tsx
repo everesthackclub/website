@@ -95,7 +95,7 @@ export function StatRow({ items }: { items: { label: string; value: ReactNode; h
         <div key={s.label} className="px-5 py-4">
           <p className="text-xs font-medium text-[#78716c]">{s.label}</p>
           <p className="text-2xl font-bold text-[#1c1917] mt-1 tabular-nums">{s.value}</p>
-          {s.hint && <p className="text-xs text-[#a8a29e] mt-0.5">{s.hint}</p>}
+          {s.hint && <div className="text-xs text-[#a8a29e] mt-1">{s.hint}</div>}
         </div>
       ))}
     </Card>
@@ -198,4 +198,131 @@ export function SearchInput({ value, onChange, placeholder }: { value: string; o
       />
     </div>
   );
+}
+
+/* ---------- forms ---------- */
+
+export const inputCls =
+  "w-full h-10 px-3 rounded-lg border border-[#e7e5e4] bg-white text-sm text-[#1c1917] placeholder:text-[#a8a29e] focus:outline-none focus:ring-2 focus:ring-[#1c1917]/10 focus:border-[#a8a29e] transition";
+
+export function Field({ label, hint, children, required }: { label: string; hint?: string; children: ReactNode; required?: boolean }) {
+  return (
+    <label className="block">
+      <span className="block text-sm font-medium text-[#1c1917] mb-1.5">
+        {label}
+        {required && <span className="text-[#ec3750] ml-0.5">*</span>}
+      </span>
+      {children}
+      {hint && <span className="block text-xs text-[#78716c] mt-1.5">{hint}</span>}
+    </label>
+  );
+}
+
+export function ErrorNote({ children }: { children: ReactNode }) {
+  if (!children) return null;
+  return <div className="rounded-lg bg-red-50 border border-red-100 px-3 py-2.5 text-sm text-red-700">{children}</div>;
+}
+
+/* ---------- modal ---------- */
+
+export function Modal({ open, onClose, title, children, width = "max-w-md" }: { open: boolean; onClose: () => void; title: string; children: ReactNode; width?: string }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onKeyDown={(e) => e.key === "Escape" && onClose()}>
+      <div className="absolute inset-0 bg-[#1c1917]/30 backdrop-blur-[2px] animate-[fadeIn_.15s_ease-out]" onClick={onClose} />
+      <div className={`relative w-full ${width} bg-white rounded-2xl shadow-2xl shadow-black/10 border border-[#e7e5e4] animate-[popIn_.18s_ease-out]`}>
+        <div className="flex items-center justify-between px-5 h-14 border-b border-[#f0efed]">
+          <h3 className="text-base font-semibold text-[#1c1917]">{title}</h3>
+          <button onClick={onClose} className="w-8 h-8 -mr-2 rounded-md text-[#a8a29e] hover:bg-[#f5f5f4] hover:text-[#1c1917] flex items-center justify-center" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+          </button>
+        </div>
+        <div className="p-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- toast ---------- */
+
+export function Toast({ msg, tone = "dark" }: { msg: string | null; tone?: "dark" | "red" }) {
+  if (!msg) return null;
+  return (
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] animate-[popIn_.18s_ease-out]">
+      <div className={`px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg ${tone === "red" ? "bg-red-600 text-white" : "bg-[#1c1917] text-white"}`}>{msg}</div>
+    </div>
+  );
+}
+
+/* ---------- tiny charts (no library needed) ---------- */
+
+// vertical bars, e.g. RSVPs per day
+export function BarChart({ data, height = 120, empty = "No data yet" }: { data: { label: string; value: number; sub?: number }[]; height?: number; empty?: string }) {
+  if (data.length === 0) return <p className="text-sm text-[#a8a29e] py-8 text-center">{empty}</p>;
+  const max = Math.max(1, ...data.map((d) => d.value));
+  return (
+    <div>
+      <div className="flex items-end gap-1.5" style={{ height }}>
+        {data.map((d) => (
+          <div key={d.label} className="group relative flex-1 h-full flex flex-col justify-end min-w-[6px]">
+            <div className="absolute -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#1c1917] text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity tabular-nums">
+              {d.value}{d.sub !== undefined ? ` · ${d.sub} came` : ""}
+            </div>
+            <div className="relative w-full rounded-t-[4px] bg-[#e7e5e4] group-hover:bg-[#d6d3d1] transition-colors" style={{ height: `${(d.value / max) * 100}%`, minHeight: d.value ? 3 : 0 }}>
+              {d.sub !== undefined && (
+                <div className="absolute bottom-0 inset-x-0 rounded-t-[4px] bg-[#ec3750]" style={{ height: `${d.value ? (d.sub / d.value) * 100 : 0}%` }} />
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-1.5 mt-2">
+        {data.map((d, i) => (
+          <span key={d.label} className="flex-1 text-[10px] text-[#a8a29e] text-center truncate min-w-[6px]">
+            {data.length <= 10 || i % Math.ceil(data.length / 8) === 0 ? d.label : ""}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// horizontal bars, e.g. RSVPs by class
+export function HBars({ data }: { data: { label: string; value: number }[] }) {
+  const max = Math.max(1, ...data.map((d) => d.value));
+  return (
+    <div className="space-y-2">
+      {data.map((d) => (
+        <div key={d.label} className="flex items-center gap-3 text-sm">
+          <span className="w-16 shrink-0 text-[#57534e] truncate">{d.label}</span>
+          <div className="flex-1 h-5 bg-[#fafaf9] rounded">
+            <div className="h-full bg-[#1c1917]/80 rounded" style={{ width: `${(d.value / max) * 100}%` }} />
+          </div>
+          <span className="w-6 text-right tabular-nums text-[#1c1917] font-medium">{d.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- csv ---------- */
+
+export function downloadCsv(filename: string, rows: (string | number | boolean | null | undefined)[][]) {
+  const esc = (v: unknown) => {
+    const s = v == null ? "" : String(v);
+    // guard against spreadsheet formula injection
+    const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
+    return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  const csv = rows.map((r) => r.map(esc).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function slug(s: string) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "export";
 }

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import CopyRsvpLink from "@/app/components/CopyRsvpLink";
-import { Page, PageHeader, StatRow, Card, CardHeader, Th, Td, EventStatus, FormStatus, Progress, Empty, Loader, btn, fmtDate, pct } from "../ui";
+import { Page, PageHeader, StatRow, Card, CardHeader, Th, Td, EventStatus, FormStatus, Progress, Empty, Loader, BarChart, btn, fmtDate, pct } from "../ui";
 
 interface EventSummary {
   id: string;
@@ -117,6 +117,29 @@ export default function DashboardPage() {
             text="Mark an event as live to track it here."
             action={<Link href="/organizer/events" className={btn.secondary}>Go to events</Link>}
           />
+        </Card>
+      )}
+
+      {events.some((e) => e._count.attendees > 0) && (
+        <Card className="mb-6">
+          <CardHeader
+            title="Turnout by event"
+            action={
+              <span className="flex items-center gap-3 text-xs text-[#78716c]">
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#e7e5e4]" />RSVP’d</span>
+                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#ec3750]" />Came</span>
+              </span>
+            }
+          />
+          <div className="px-5 pt-9 pb-4">
+            <BarChart
+              height={140}
+              data={[...events]
+                .slice(0, 12)
+                .reverse()
+                .map((e) => ({ label: fmtDate(e.date, { month: "short", day: "numeric" }), value: e._count.attendees, sub: checked(e) }))}
+            />
+          </div>
         </Card>
       )}
 
