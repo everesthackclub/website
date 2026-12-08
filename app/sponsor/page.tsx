@@ -65,6 +65,15 @@ const photos = [
   "/events/past/first-weekly-workshop/IMG_1140.webp",
 ];
 
+const builtPhotos = [
+  { src: "/events/past/second-session/session2-1.webp", caption: "Live-coding a website, step by step" },
+  { src: "/events/past/second-session/session2-2.webp", caption: "A portfolio site, committed to GitHub" },
+  { src: "/events/past/second-session/session2-3.webp", caption: "Seeing their own site in the browser" },
+  { src: "/events/past/second-session/session2-5.webp", caption: "\u201c2nd session of hackclub, its cool and fun\u201d" },
+  { src: "/events/past/second-session/session2-4.webp", caption: "First HTML page, first image" },
+  { src: "/events/past/second-session/session2-6.webp", caption: "Every student shipped their own page" },
+];
+
 function Check() {
   return (
     <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[#e11d48] text-white">
@@ -177,6 +186,28 @@ export default async function SponsorPage() {
               >
                 <Image src={src} alt="Students at an Everest Hack Club session" fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover" />
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* proof: what students built */}
+      <section className="px-6 sm:px-12 py-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-10 text-center">
+            <h2 className="text-4xl sm:text-5xl font-black text-[#473b47]">what students built</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-xl text-[#473b47]">
+              Real photos from Hack Session #2 (Dec 5, 2026): every student coded and styled their own website from scratch.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            {builtPhotos.map((p) => (
+              <figure key={p.src} className="overflow-hidden rounded-2xl border-4 border-[#473b47] bg-white">
+                <div className="relative aspect-[3/4]">
+                  <Image src={p.src} alt={p.caption} fill sizes="(max-width: 1024px) 50vw, 33vw" className="object-cover" />
+                </div>
+                <figcaption className="border-t-4 border-[#473b47] px-3 py-2 text-sm font-bold text-[#473b47]">{p.caption}</figcaption>
+              </figure>
             ))}
           </div>
         </div>

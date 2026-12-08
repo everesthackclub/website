@@ -22,10 +22,33 @@ const groupPhotos = [
   '/events/landing/IMG_1141.jpeg',
   '/events/landing/IMG_1142.jpeg',
   '/events/landing/IMG_1143.jpeg',
+  '/events/past/second-session/session2-1.webp',
+  '/events/past/second-session/session2-3.webp',
+  '/events/past/second-session/session2-2.webp',
+  '/events/past/second-session/session2-4.webp',
+  '/events/past/second-session/session2-6.webp',
 ];
 
 // Event slides data
 const eventSlides = [
+  {
+    image: '/events/past/second-session/session2-1.webp',
+    title: 'Hack Session #2',
+    date: 'Dec 5, 2026',
+    description: 'Every student built and styled their own personal website with HTML & CSS, from scratch.',
+  },
+  {
+    image: '/events/past/second-session/session2-2.webp',
+    title: 'Hack Session #2',
+    date: 'Dec 5, 2026',
+    description: 'Portfolios went live on laptops across the room, and got committed to GitHub too.',
+  },
+  {
+    image: '/events/past/second-session/session2-5.webp',
+    title: 'Hack Session #2',
+    date: 'Dec 5, 2026',
+    description: 'First websites, first commits, lots of pandas and boba.',
+  },
   {
     image: '/events/past/first-weekly-workshop/IMG_1128.webp',
     title: 'Weekly Hack Session',

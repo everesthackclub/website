@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { JOIN_URL } from "../lib/site";
 
 export default function HomeNav() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -43,18 +42,6 @@ export default function HomeNav() {
         >
           contact
         </Link>
-        <p className="text-base text-[#473b47]">
-          join us:{" "}
-          <a
-            href={JOIN_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center rounded-xl leading-none font-bold text-[#5167dd] underline-offset-2 outline-offset-4 outline-[#5167dd] transition hover:text-[#5e6fe5] hover:underline focus:text-[#5e6fe5] focus:outline-2"
-          >
-            <span>get started</span>
-            <span className="ml-1">→</span>
-          </a>
-        </p>
       </div>
 
       {/* Mobile hamburger */}
@@ -99,15 +86,6 @@ export default function HomeNav() {
             >
               contact
             </Link>
-            <a
-              href={JOIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setIsMenuOpen(false)}
-              className="px-4 py-3 text-[#5167dd] font-bold rounded-lg hover:bg-[#f0f0f0] transition-colors flex items-center gap-1"
-            >
-              get started →
-            </a>
           </div>
         </div>
       )}

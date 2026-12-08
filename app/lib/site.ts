@@ -2,11 +2,12 @@
 // robots.ts, sitemap.ts and StructuredData so the domain lives in one place.
 export const SITE_URL = "https://everesthackclub.vercel.app";
 
-export const JOIN_URL = "https://clubs.hackclub.com/auth/member?join=9JN9CG";
 
 export const CONTACT_EMAIL = "everesthackclub@gmail.com";
 
 export const WHATSAPP_URL = "https://wa.me/9779709154661";
+// clubs.hackclub.com platform is down for now, so "join" goes to WhatsApp
+export const JOIN_URL = WHATSAPP_URL;
 export const DISCORD_URL = "https://discord.gg/PxQzVuu4M";
 
 export const SOCIALS = [

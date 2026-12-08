@@ -53,9 +53,9 @@ export default function HackerConsole() {
       case "join":
         response = [
           `> ${cmd}`,
-          "Opening join portal...",
+          "Opening our WhatsApp...",
           `Redirect URL: ${JOIN_URL}`,
-          "Please visit our registration page by clicking 'Join the Club' on the left pane!",
+          "Say hi and we'll add you to the club chat!",
         ];
         // Open link safely in new tab
         if (typeof window !== "undefined") {
