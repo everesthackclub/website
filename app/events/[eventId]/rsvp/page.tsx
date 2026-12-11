@@ -322,6 +322,18 @@ export default function EventRSVPPage({ params }: { params: Promise<{ eventId: s
                 <span className="relative">{isSubmitting ? "printing your ticket…" : "🎟  print my ticket →"}</span>
               </button>
               <p className="text-center text-sm font-semibold text-[#473b47]/50">Free. Takes 30 seconds. You&apos;ll get a QR ticket right away.</p>
+
+              <Link
+                href="/guide"
+                className="flex items-center gap-3 rounded-xl border-4 border-dashed border-[#5e6fe5] bg-[#f3faff] p-4 text-[#473b47] transition-colors hover:bg-[#e8f3ff]"
+              >
+                <span className="text-2xl">📖</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-black">new here or missed a workshop?</span>
+                  <span className="block text-sm font-semibold text-[#473b47]/70">Catch up with our web dev recap guide before the event.</span>
+                </span>
+                <span className="font-black text-[#5e6fe5]">→</span>
+              </Link>
             </div>
           </form>
 
