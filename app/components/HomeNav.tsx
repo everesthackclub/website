@@ -31,6 +31,12 @@ export default function HomeNav() {
           events
         </Link>
         <Link
+          href="/guide"
+          className="text-base text-[#473b47] font-bold hover:text-[#5167dd] transition-colors"
+        >
+          guide
+        </Link>
+        <Link
           href="/dashboard"
           className="text-base text-[#473b47] font-bold hover:text-[#5167dd] transition-colors"
         >
@@ -71,6 +77,13 @@ export default function HomeNav() {
               className="px-4 py-3 text-[#473b47] font-bold rounded-lg hover:bg-[#f0f0f0] transition-colors"
             >
               events
+            </Link>
+            <Link
+              href="/guide"
+              onClick={() => setIsMenuOpen(false)}
+              className="px-4 py-3 text-[#473b47] font-bold rounded-lg hover:bg-[#f0f0f0] transition-colors"
+            >
+              guide
             </Link>
             <Link
               href="/dashboard"
