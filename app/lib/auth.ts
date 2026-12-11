@@ -33,9 +33,20 @@ export function verifyOrganizerJWT(
     const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${COOKIE_NAME}=([^;]+)`));
     if (!match) return null;
 
-    const token = decodeURIComponent(match[1]);
-    const payload = jwt.verify(token, JWT_SECRET) as OrganizerJWTPayload;
+    return verifyOrganizerToken(decodeURIComponent(match[1]));
+  } catch {
+    return null;
+  }
+}
 
+/**
+ * Verify a raw organizer token (e.g. read with `cookies()` in a Server Function).
+ * Returns the payload if valid, or null if missing/invalid/expired.
+ */
+export function verifyOrganizerToken(token: string | undefined): OrganizerJWTPayload | null {
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, JWT_SECRET) as OrganizerJWTPayload;
     if (payload.role !== "ORGANIZER") return null;
     return payload;
   } catch {

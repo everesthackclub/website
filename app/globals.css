@@ -336,3 +336,22 @@ body {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
+
+/* ── guide page: presenter mode (press P on /guide) ─────────── */
+html[data-present] body {
+  zoom: 1.2;
+}
+html[data-present] [data-slide] {
+  transition: outline-color 0.2s, filter 0.3s, opacity 0.3s;
+  outline: 5px dashed transparent;
+  outline-offset: 12px;
+}
+html[data-present] [data-slide][data-active] {
+  outline-color: #e11d48;
+  border-radius: 1.5rem;
+}
+/* a locked step being presented gets its colours back */
+html[data-present] [data-slide][data-active].grayscale {
+  filter: none !important;
+  opacity: 1 !important;
+}

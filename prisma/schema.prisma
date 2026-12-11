@@ -55,3 +55,11 @@ model Organizer {
   role         String   @default("organizer") // organizer, admin
   createdAt    DateTime @default(now())
 }
+
+// Where the club is in the /guide course. One row (id "club"), edited by admins.
+model ClubProgress {
+  id             String   @id @default("club")
+  coveredThrough Int      @default(1) // index into the guide's stages: 0 setup … 5 waffles
+  updatedAt      DateTime @updatedAt
+  updatedBy      String?  // organizer name who last changed it
+}
